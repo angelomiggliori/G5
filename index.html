@@ -13,7 +13,7 @@ main{max-width:1500px;margin:auto;padding:24px 28px 50px}.dashboard{display:grid
 </style>
 </head>
 <body>
-<header><div class="head"><div class="brand"><div class="logo" aria-hidden="true">G5</div><div><h1>G5 MIDI Lab</h1><div class="tag">ZOOM G5 · FW 1.20 · MIDI OVER USB</div></div></div><span id="status" class="status">Desconectado</span></div></header>
+<header><div class="head"><div class="brand"><div class="logo" aria-hidden="true">G5</div><div><h1>G5 MIDI Lab</h1><div class="tag">ZOOM G5 · FW 1.20 · MIDI OVER USB · LAB v1.1</div></div></div><span id="status" class="status">Desconectado</span></div></header>
 <main>
 <div class="dashboard">
 <div class="column">
@@ -46,11 +46,11 @@ main{max-width:1500px;margin:auto;padding:24px 28px 50px}.dashboard{display:grid
 <section class="card"><div class="card-head"><h2><span class="marker"></span>Testes ativos</h2><span class="tag">ESTADO TEMPORÁRIO</span></div>
 <div class="notice" style="margin-bottom:13px">Atenção: os testes de patch, efeito, tuner e BPM podem alterar o som. Não use durante uma apresentação. Nenhum botão envia comandos de gravação.</div>
 <div class="stack"><h3>Patch</h3><div class="row"><div class="field grow"><label for="patchNum">Patch linear da G5 (1–297)</label><input id="patchNum" type="number" min="1" max="297" value="1"></div><div class="field grow"><label>Conversão</label><div class="mono" id="patchPreview" style="padding:8px 0">01-1 · B0 00 00 / B0 20 00 / C0 00</div></div></div><button id="sendPatch" data-write disabled>Carregar patch indicado</button></div>
-<div class="line stack"><h3>Efeito individual</h3><div class="row"><div class="field grow"><label for="slotSelect">Slot da cadeia (sem Z-Pedal)</label><select id="slotSelect"></select></div><button id="fxOn" data-write disabled>Ligar</button><button id="fxOff" data-write disabled>Desligar</button></div><code id="fxPreview"></code><small>Envio de valor explícito (não toggle). Consulte o dump depois para confirmar; o envio não altera os indicadores locais.</small></div>
+<div class="line stack"><h3>Efeito individual</h3><div class="row"><div class="field grow"><label for="slotSelect">Slot da cadeia (1–9)</label><select id="slotSelect"></select></div><button id="fxOn" data-write disabled>Ligar</button><button id="fxOff" data-write disabled>Desligar</button><button id="fxToggle" data-write disabled>Alternar</button></div><code id="fxPreview"></code><small>Slot 9 liberado, independentemente do efeito instalado. Alternar lê o estado antes de enviar um valor explícito. Todos os comandos consultam o dump depois para verificar, sem retentativa de escrita.</small></div>
 <div class="line stack"><h3>Tuner (experimental)</h3><div class="row"><button id="tunerOn" data-write disabled>Ativar CC74</button><button id="tunerOff" data-write disabled>Desativar CC74</button></div><code>B0 4A 7F / B0 4A 00</code><small>Confirmado na família MultiStomp, não nesta G5. Observe a tela e o áudio. Teste com editor OFF e ON separadamente. Se necessário, saia pelo pedal.</small></div>
-<div class="line stack"><h3>Tempo global</h3><div class="row"><div class="field"><label for="bpm">BPM de teste (40–240)</label><input type="number" id="bpm" min="40" max="240" value="120"></div><button id="tap" style="align-self:end">Tap (calcular)</button><button id="sendBpm" data-write disabled style="align-self:end">Enviar BPM</button></div><div class="row"><div id="bpmPulse" class="slot-dot" style="width:13px;height:13px"></div><small id="tapInfo">Tap calcula localmente; só envia quando você clicar em Enviar BPM.</small></div><code id="bpmPreview">F0 52 00 5B 31 0C 02 78 00 F7</code><small>Confirme na G5. Não existe consulta de BPM inicial identificada no material fornecido.</small></div>
+<div class="line stack"><h3>Tempo global</h3><div class="row"><div class="field"><label for="bpm">BPM de teste (40–240)</label><input type="number" id="bpm" min="40" max="240" value="120"></div><button id="tap" style="align-self:end">Tap (calcular)</button><button id="sendBpm" data-write disabled style="align-self:end">Enviar BPM</button></div><div class="row"><div id="bpmPulse" class="slot-dot" style="width:13px;height:13px"></div><small id="tapInfo">Tap calcula localmente; só envia quando você clicar em Enviar BPM.</small></div><code id="bpmPreview">F0 52 00 5B 31 0C 02 78 00 F7</code><small>Confirme na G5. O log real não mostrou eco do comando de BPM. O BPM enviado e o BPM recebido são mantidos separados. Não existe consulta de BPM inicial identificada.</small></div>
 </section>
-<section class="card"><div class="card-head"><h2><span class="marker"></span>Protocolo e limites</h2></div><details><summary>Comandos permitidos e bloqueados</summary><p style="margin-top:8px">Somente Identity Request, editor 50/51, leitura 29/33, Bank Select + PC, efeito 31 com parâmetro 00 em slots 0–7, tempo 31 0C 02 e CC74. Não há campo para envio arbitrário.</p><p>O código bloqueia dumps de escrita 08/28, stores 32 e parâmetros desconhecidos, inclusive 31 09 0B e 31 0A 0B. Não tenta "adivinhar" SysEx de scroll ou consulta de BPM.</p></details><details style="margin-top:10px"><summary>O que conta como confirmação?</summary><ul><li>Identidade universal 52 5B (modelo original G5).</li><li>Patch: sequência completa CC0/CC32/PC recebida; uma mudança física durante a consulta pode ser indistinguível de uma resposta.</li><li>Estado: dump válido e nova observação do bit ON/OFF.</li><li>BPM: evento global 31 0C 02 recebido; sem evento, confira o painel.</li><li>Tuner e scroll: observe na G5 e registre o resultado manualmente.</li></ul></details></section>
+<section class="card"><div class="card-head"><h2><span class="marker"></span>Protocolo e limites</h2></div><details><summary>Comandos permitidos e bloqueados</summary><p style="margin-top:8px">Somente Identity Request, editor 50/51, leitura 29/33, Bank Select + PC, efeito 31 com parâmetro 00 em slots 0–8, tempo 31 0C 02 e CC74. Não há campo para envio arbitrário.</p><p>O código bloqueia dumps de escrita 08/28, stores 32 e parâmetros desconhecidos, inclusive 31 09 0B e 31 0A 0B. Não tenta "adivinhar" SysEx de scroll ou consulta de BPM.</p></details><details style="margin-top:10px"><summary>O que conta como confirmação?</summary><ul><li>Identidade universal 52 5B (modelo original G5).</li><li>Patch: sequência completa CC0/CC32/PC recebida; uma mudança física durante a consulta pode ser indistinguível de uma resposta.</li><li>Estado: dump válido e nova observação do bit ON/OFF.</li><li>BPM: evento global 31 0C 02 recebido; sem evento, confira o painel.</li><li>Tuner e scroll: observe na G5 e registre o resultado manualmente.</li></ul></details></section>
 </div>
 <div class="column">
 <section class="card"><div class="card-head"><h2><span class="marker"></span>Captura de ação física</h2><span id="captureCount" class="capture-count">INATIVA</span></div>
@@ -70,7 +70,7 @@ main{max-width:1500px;margin:auto;padding:24px 28px 50px}.dashboard{display:grid
 </section>
 </div>
 </div>
-<footer>G5 MIDI Lab · v1.0 · Ferramenta independente de diagnóstico · Use Chrome/Edge em HTTPS ou localhost. Nenhuma biblioteca externa.</footer>
+<footer>G5 MIDI Lab · v1.1 · Ferramenta independente de diagnóstico · Use Chrome/Edge em HTTPS ou localhost. Nenhuma biblioteca externa.</footer>
 </main><div id="toast" role="status"></div>
 <script>
 "use strict";
@@ -89,7 +89,7 @@ const logs=[],captures=[],results=[];
 let totalTx=0,totalRx=0,dropped=0,sequence=0,startedAt=new Date().toISOString();
 let access=null,midiIn=null,midiOut=null,connected=false,connecting=false,identity=null,editorRequested="Não solicitado";
 let generation=0,pending=null,busy=false,lockUntil=0,locked=false,lastRxAt=-Infinity,lastSendAt=-Infinity,polling=false,pollTimer=null,capture=null;
-let observedPatch=null,observedBpm=null,dump=null,dumpCount=0,staleDump=false,bankSeq=null,tapTimes=[],baseline=null;const comparisons=[];
+let observedPatch=null,observedBpm=null,sentBpm=null,dump=null,dumpCount=0,staleDump=false,bankSeq=null,tapTimes=[],baseline=null;let slotEvents={};const comparisons=[];
 let uiToastTimer=null;
 function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";clearTimeout(uiToastTimer);uiToastTimer=setTimeout(()=>$("toast").style.display="none",4000)}
 function status(label,kind=""){$("status").textContent=label;$("status").className="status "+kind}
@@ -126,21 +126,21 @@ function renderObserved(){
  $("currentPatch").textContent=observedPatch===null?"—":displayPatch(observedPatch);
  $("patchAlias").textContent=observedPatch===null?"Sem leitura":("Linear "+(observedPatch+1)+(observedPatch<64?" · banco virtual "+(Math.floor(observedPatch/8)+1):" · fora dos 64"));
  $("currentBpm").textContent=observedBpm===null?"—":String(observedBpm);
- $("bpmSource").textContent=observedBpm===null?"Aguardando evento":"Evento MIDI recebido";
+ $("bpmSource").textContent=(observedBpm===null?"Aguardando evento":"Evento MIDI recebido")+(sentBpm===null?"":" · enviado: "+sentBpm);
  $("patchName").textContent=dump?(dump.name||"(sem nome)"):"Patch não lido";
- $("dumpMeta").textContent=dump?((staleDump?"LEITURA ANTIGA · ":"")+new Date(dump.time).toLocaleTimeString("pt-BR")+" · "+dump.slots.filter(s=>s.on).length+" ligados"):"Estado dos slots ainda desconhecido.";
+ $("dumpMeta").textContent=dump?((staleDump?"LEITURA ANTIGA · ":"")+new Date(dump.time).toLocaleTimeString("pt-BR")+" · "+dump.slots.filter((s,i)=>slotEvents[i]?.on??s.on).length+" ligados"):"Estado dos slots ainda desconhecido.";
  $("dumpCount").textContent=dumpCount+" DUMPS";
  $("slots").replaceChildren();
- for(let i=0;i<9;i++){const slot=dump?.slots[i],row=document.createElement("div");
- row.className="slot "+(!slot||staleDump?"unknown":slot.on?"on":"off");
+ for(let i=0;i<9;i++){const slot=dump?.slots[i],live=slotEvents[i],on=live?live.on:(slot&&!staleDump?slot.on:null),row=document.createElement("div");
+ row.className="slot "+(on===null?"unknown":on?"on":"off");
  const dot=document.createElement("span");dot.className="slot-dot";const content=document.createElement("div");content.style.minWidth="0";
  const title=document.createElement("strong");title.textContent=slot?effectName(slot.id):"Desconhecido";title.title=title.textContent;
- const label=document.createElement("small");label.textContent=(i===8?"Z-Pedal":"Slot "+(i+1))+" · "+(!slot||staleDump?"?":(slot.on?"ON":"OFF"));
+ const label=document.createElement("small");label.textContent="Slot "+(i+1)+" · "+(on===null?"?":(on?"ON":"OFF"))+(live?" · RX 31":"");
  content.append(title,label);row.append(dot,content);$("slots").append(row)}
  updateFxPreview();
 }
-function resetObserved(){baseline=null;$("baselineInfo").textContent="Nenhuma referência. Leia A, faça uma única ação física e leia B. Evite polling durante a comparação.";$("diffOutput").textContent="";identity=null;observedPatch=null;observedBpm=null;dump=null;staleDump=false;dumpCount=0;bankSeq=null;editorRequested="Não solicitado";renderObserved()}
-function invalidate(){observedPatch=null;observedBpm=null;dump=null;staleDump=false;bankSeq=null;renderObserved();log("MARK","Estado observado limpo manualmente; identidade mantida")}
+function resetObserved(){baseline=null;$("baselineInfo").textContent="Nenhuma referência. Leia A, faça uma única ação física e leia B. Evite polling durante a comparação.";$("diffOutput").textContent="";identity=null;observedPatch=null;observedBpm=null;sentBpm=null;slotEvents={};dump=null;staleDump=false;dumpCount=0;bankSeq=null;editorRequested="Não solicitado";renderObserved()}
+function invalidate(){observedPatch=null;observedBpm=null;sentBpm=null;slotEvents={};dump=null;staleDump=false;bankSeq=null;renderObserved();log("MARK","Estado observado limpo manualmente; identidade mantida")}
 function syncControls(){
  const idle=connected&&!busy&&!locked&&!capture;
  const ready=idle&&identity?.isG5===true;
@@ -211,14 +211,14 @@ async function disconnect(reason="Desconexão solicitada"){
  try{await i?.close()}catch{}try{await o?.close()}catch{}fillPorts();syncControls();
 }
 function patchMessages(n){if(!inRange(n,0,296))throw Error("Patch fora da faixa.");return [[0xB0,0,0],[0xB0,0x20,Math.floor(n/3)],[0xC0,n%3]]}
-function fxMessage(slot,on){if(!inRange(slot,0,7)||!inRange(on,0,1))throw Error("Efeito fora da lista segura.");return sx(0x31,slot,0,on,0)}
+function fxMessage(slot,on){if(!inRange(slot,0,8)||!inRange(on,0,1))throw Error("Efeito fora da lista segura.");return sx(0x31,slot,0,on,0)}
 function bpmMessage(bpm){if(!inRange(bpm,40,240))throw Error("BPM deve ser inteiro de 40 a 240.");return sx(0x31,0x0C,2,bpm&0x7F,bpm>>7)}
 function isWhitelist(a){
  if(same(a,IDENTITY)||[0x50,0x51,0x29,0x33].some(c=>same(a,sx(c))))return true;
  if(same(a,[0xB0,0,0])||(a.length===3&&a[0]===0xB0&&a[1]===0x20&&inRange(a[2],0,98))||(a.length===2&&a[0]===0xC0&&inRange(a[1],0,2)))return true;
  if(same(a,[0xB0,0x4A,0x7F])||same(a,[0xB0,0x4A,0]))return true;
  if(a.length===10&&a.slice(0,5).every((x,i)=>x===[0xF0,0x52,0,0x5B,0x31][i])&&a[9]===0xF7){
- if(inRange(a[5],0,7)&&a[6]===0&&inRange(a[7],0,1)&&a[8]===0)return true;
+ if(inRange(a[5],0,8)&&a[6]===0&&inRange(a[7],0,1)&&a[8]===0)return true;
  if(a[5]===0x0C&&a[6]===2&&inRange(a[7],0,127)&&inRange(a[8],0,127)&&inRange(a[7]+128*a[8],40,240))return true;
  }
  return false;
@@ -302,10 +302,13 @@ function receive(a){
  if(!identity?.isG5)return;
  if(a[0]===0xF0&&a[1]===0x52&&a[2]===0&&a[3]===0x5B&&a[4]===0x28){
  const d=decodeDump(a);if(!d){log("ERR","Dump inválido: esperado cabeçalho 28, 164 bytes e dados 7-bit.");return}
- dump=d;dumpCount++;staleDump=false;renderObserved();if(pending?.kind==="dump")finishPending(true,"");return;
+ dump=d;dumpCount++;staleDump=false;slotEvents={};renderObserved();if(pending?.kind==="dump")finishPending(true,"");return;
  }
  if(a.length===10&&a[0]===0xF0&&a[1]===0x52&&a[2]===0&&a[3]===0x5B&&a[4]===0x31&&a[5]===0x0C&&a[6]===2&&inRange(a[7],0,127)&&inRange(a[8],0,127)&&a[9]===0xF7){
  observedBpm=a[7]+128*a[8];renderObserved();log("INFO","BPM global observado: "+observedBpm);return;
+ }
+ if(a.length===10&&a[0]===0xF0&&a[1]===0x52&&a[2]===0&&a[3]===0x5B&&a[4]===0x31&&inRange(a[5],0,8)&&a[6]===0&&inRange(a[7],0,1)&&a[8]===0&&a[9]===0xF7){
+ slotEvents[a[5]]={on:!!a[7],time:new Date().toISOString()};renderObserved();log("INFO","Estado espontâneo · slot "+(a[5]+1)+" "+(a[7]?"ON":"OFF"));return;
  }
  if(a[0]===0xB0&&a.length===3&&a[1]===0&&inRange(a[2],0,127)){bankSeq={msb:a[2],lsb:null,time:now()};return}
  if(a[0]===0xB0&&a.length===3&&a[1]===0x20&&inRange(a[2],0,127)){
@@ -315,9 +318,9 @@ function receive(a){
  if(bankSeq&&bankSeq.lsb!==null&&now()-bankSeq.time<650&&inRange(a[1],0,2)){
  const n=((bankSeq.msb*128)+bankSeq.lsb)*3+a[1];bankSeq=null;
  if(inRange(n,0,296)){
- if(observedPatch!==n&&dump)staleDump=true;observedPatch=n;renderObserved();log("INFO","Patch observado: "+displayPatch(n)+" (linear "+(n+1)+")");if(pending?.kind==="number")finishPending(true,"");
+ if(observedPatch!==n){if(dump)staleDump=true;slotEvents={}}observedPatch=n;renderObserved();log("INFO","Patch observado: "+displayPatch(n)+" (linear "+(n+1)+")");if(pending?.kind==="number")finishPending(true,"");
  }else log("ERR","Sequência de patch fora da faixa da G5.");
- }else{bankSeq=null;observedPatch=null;if(dump)staleDump=true;renderObserved();log("INFO","PC isolado: banco desconhecido; número não confirmado.");}
+ }else{bankSeq=null;observedPatch=null;slotEvents={};if(dump)staleDump=true;renderObserved();log("INFO","PC isolado: banco desconhecido; número não confirmado.");}
  }
 }
 function stopPoll(){polling=false;clearInterval(pollTimer);pollTimer=null;syncControls()}
@@ -362,10 +365,10 @@ function saveResult(){
  const r={time:new Date().toISOString(),test:$("test").value,verdict:$("verdict").value,note:$("note").value.trim(),editorRequested,lastLogSeq:sequence,captureId:captures.at(-1)?.id??null};results.push(r);log("MARK","RESULTADO · "+r.test+" · "+r.verdict+(r.note?" · "+r.note:""));$("note").value="";renderResults();toast("Resultado registrado.")
 }
 function report(){
- return {app:"G5 MIDI Lab",version:"1.0",startedAt,exportedAt:new Date().toISOString(),identity,ports:{rx:midiIn?.name??null,tx:midiOut?.name??null},editorRequested,observedPatch:observedPatch===null?null:{index:observedPatch,display:displayPatch(observedPatch)},observedBpm,dump,staleDump,totalTx,totalRx,dropped,results,comparisons,captures:[...captures,...(capture?[{...capture,reason:"Captura em andamento"}]:[])],logs:[...logs]}
+ return {app:"G5 MIDI Lab",version:"1.1",startedAt,exportedAt:new Date().toISOString(),identity,ports:{rx:midiIn?.name??null,tx:midiOut?.name??null},editorRequested,observedPatch:observedPatch===null?null:{index:observedPatch,display:displayPatch(observedPatch)},observedBpm,sentBpm,slotEvents,dump,staleDump,totalTx,totalRx,dropped,results,comparisons,captures:[...captures,...(capture?[{...capture,reason:"Captura em andamento"}]:[])],logs:[...logs]}
 }
 function textReport(){
- const r=report();const s=["G5 MIDI LAB v1.0 — RELATÓRIO", "Início: "+r.startedAt,"Exportado: "+r.exportedAt,"Identidade atual: "+JSON.stringify(r.identity),"Portas atuais: "+JSON.stringify(r.ports),"Editor (último comando enviado): "+r.editorRequested,"Patch observado: "+JSON.stringify(r.observedPatch),"BPM observado: "+(r.observedBpm??"desconhecido"),"TX: "+r.totalTx+" | RX: "+r.totalRx+" | entradas antigas descartadas: "+r.dropped,"","RESULTADOS MANUAIS"];
+ const r=report();const s=["G5 MIDI LAB v1.1 — RELATÓRIO", "Início: "+r.startedAt,"Exportado: "+r.exportedAt,"Identidade atual: "+JSON.stringify(r.identity),"Portas atuais: "+JSON.stringify(r.ports),"Editor (último comando enviado): "+r.editorRequested,"Patch observado: "+JSON.stringify(r.observedPatch),"BPM observado: "+(r.observedBpm??"desconhecido"),"Último BPM enviado: "+(r.sentBpm??"nenhum"),"Estados espontâneos: "+JSON.stringify(r.slotEvents),"TX: "+r.totalTx+" | RX: "+r.totalRx+" | entradas antigas descartadas: "+r.dropped,"","RESULTADOS MANUAIS"];
  for(const item of r.results)s.push(item.time+" | "+item.test+" | "+item.verdict+" | editor: "+item.editorRequested+" | "+item.note);
  s.push("","COMPARAÇÕES A/B DE DUMPS",JSON.stringify(r.comparisons,null,2),"","CAPTURAS FÍSICAS");
  for(const c of r.captures){s.push("#"+c.id+" | "+c.action+" | editor solicitado "+c.editorRequested+" | "+c.start+"–"+(c.end??"em andamento")+" | RX "+c.rxCount+(c.dropped?" (descartados "+c.dropped+")":"")+" | "+(c.reason??""));for(const m of c.messages)s.push("  "+m.time+" RX "+hex(m.bytes)+" | "+m.description);}
@@ -384,7 +387,7 @@ function updatePatchPreview(){
  $("patchPreview").textContent=inRange(n,0,296)?displayPatch(n)+" · "+patchMessages(n).map(hex).join(" / "):"Informe 1–297";
 }
 function updateFxPreview(){
- const n=Number($("slotSelect").value);if(inRange(n,0,7))$("fxPreview").textContent=hex(fxMessage(n,1))+" / "+hex(fxMessage(n,0))
+ const n=Number($("slotSelect").value);if(inRange(n,0,8))$("fxPreview").textContent=hex(fxMessage(n,1))+" / "+hex(fxMessage(n,0))
 }
 function updateBpmPreview(){
  const n=Number($("bpm").value);$("bpmPreview").textContent=inRange(n,40,240)?hex(bpmMessage(n)):"Informe BPM inteiro de 40–240";
@@ -414,20 +417,39 @@ $("clearBaseline").onclick=()=>{baseline=null;$("baselineInfo").textContent="Nen
 
 $("unlock").onclick=()=>{if(locked&&now()>=Math.max(lockUntil,lastRxAt+2500)){locked=false;bankSeq=null;log("MARK","Fila retomada manualmente após período de silêncio; mensagens atrasadas ainda são possíveis.");syncControls()}};
 $("patchNum").oninput=updatePatchPreview;
-$("sendPatch").onclick=()=>{
+$("sendPatch").onclick=async()=>{
  const n=Number($("patchNum").value)-1;if(!inRange(n,0,296))return toast("Informe patch inteiro entre 1 e 297.");
+ if(!atReady()||!$("armed").checked)return;
+ const g=generation;
  // Não presumir que a mudança aconteceu só porque foi enviada.
- observedPatch=null;if(dump)staleDump=true;renderObserved();
- clickedJob("Carregar "+displayPatch(n),patchMessages(n),{settle:350});
+ observedPatch=null;slotEvents={};if(dump)staleDump=true;renderObserved();
+ if(!await run({label:"Carregar "+displayPatch(n),messages:patchMessages(n),settle:350})||g!==generation)return;
+ if(!await run({label:"Verificar patch após PC (33)",messages:[sx(0x33)],expect:"number",timeout:1700})||g!==generation)return;
+ log(observedPatch===n?"INFO":"ERR",observedPatch===n?"PATCH CONFIRMADO · "+displayPatch(n):"Patch diferente do solicitado; não reenviar automaticamente.");
+ await run({label:"Atualizar efeitos após PC (29)",messages:[sx(0x29)],expect:"dump",timeout:1700});
 };
-for(let s=0;s<8;s++)$("slotSelect").add(new Option("Slot "+(s+1),String(s)));
+for(let s=0;s<9;s++)$("slotSelect").add(new Option("Slot "+(s+1),String(s)));
 $("slotSelect").onchange=updateFxPreview;
-function sendEffect(on){const slot=Number($("slotSelect").value);if(!inRange(slot,0,7))return toast("Slot inválido.");if(dump){staleDump=true;renderObserved()};clickedJob("Efeito "+(slot+1)+" "+(on?"ON":"OFF"),[fxMessage(slot,on)],{settle:200})}
-$("fxOn").onclick=()=>sendEffect(1);$("fxOff").onclick=()=>sendEffect(0);
+async function sendEffect(on){
+ const slot=Number($("slotSelect").value);if(!inRange(slot,0,8))return toast("Slot inválido.");
+ if(!atReady()||!$("armed").checked)return;
+ const g=generation;
+ if(on===null){
+ if(!await run({label:"Consultar antes de alternar (29)",messages:[sx(0x29)],expect:"dump",timeout:1700})||g!==generation||!dump||staleDump)return;
+ on=(slotEvents[slot]?.on??dump.slots[slot].on)?0:1;
+ }
+ if(!atReady()||!$("armed").checked||g!==generation)return;
+ delete slotEvents[slot];if(dump){staleDump=true;renderObserved()}
+ if(!await run({label:"Efeito "+(slot+1)+" "+(on?"ON":"OFF"),messages:[fxMessage(slot,on)],settle:200})||g!==generation)return;
+ if(!await run({label:"Verificar efeito "+(slot+1)+" (29)",messages:[sx(0x29)],expect:"dump",timeout:1700})||g!==generation||!dump)return;
+ const ok=dump.slots[slot].on===!!on;
+ log(ok?"INFO":"ERR",ok?"EFEITO CONFIRMADO · slot "+(slot+1)+" "+(on?"ON":"OFF"):"Estado diferente do solicitado no slot "+(slot+1)+"; não reenviar automaticamente.");
+}
+$("fxOn").onclick=()=>sendEffect(1);$("fxOff").onclick=()=>sendEffect(0);$("fxToggle").onclick=()=>sendEffect(null);
 $("tunerOn").onclick=()=>clickedJob("Tuner CC74 ON",[[0xB0,0x4A,0x7F]],{settle:250});
 $("tunerOff").onclick=()=>clickedJob("Tuner CC74 OFF",[[0xB0,0x4A,0]],{settle:250});
 $("bpm").oninput=()=>{tapTimes=[];updateBpmPreview()};$("tap").onclick=markTap;
-$("sendBpm").onclick=()=>{const bpm=Number($("bpm").value);if(!inRange(bpm,40,240))return toast("Informe BPM inteiro de 40–240.");clickedJob("Tempo global "+bpm,[bpmMessage(bpm)],{settle:200})};
+$("sendBpm").onclick=()=>{const bpm=Number($("bpm").value);if(!inRange(bpm,40,240))return toast("Informe BPM inteiro de 40–240.");clickedJob("Tempo global "+bpm,[bpmMessage(bpm)],{settle:200,after:()=>{sentBpm=bpm;renderObserved()}})};
 $("startCapture").onclick=startCapture;$("endCapture").onclick=()=>finishCapture();$("saveResult").onclick=saveResult;
 $("filter").onchange=renderLog;
 $("clearLog").onclick=()=>{if(logs.length&&confirm("Limpar o histórico de mensagens? Capturas físicas e resultados registrados serão mantidos, mas os demais bytes serão perdidos.")){logs.length=0;dropped=0;totalTx=0;totalRx=0;renderLog();log("MARK","Histórico limpo pelo operador")}};
